@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { getContent, getUserProgress } from "../../services/api";
 import TopicCard from "./TopicCard";
-import "../../styles/DashboardLit.css"; // ✅ import new CSS
+import "../../styles/DashboardLit.css";
 
-const Dashboard = () => {
+const DashboardLit = () => {
   const [difficulty, setDifficulty] = useState("Beginner");
   const [topics, setTopics] = useState([]);
   const [progress, setProgress] = useState([]);
@@ -21,8 +21,8 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="dashboard-container">
-      <h2 className="dashboard-title">Financial Education</h2>
+    <div className="dashboardlit-container">
+      <h2 className="dashboardlit-title">📘 Financial Education</h2>
 
       <div className="difficulty-buttons">
         {["Beginner", "Intermediate", "Advanced"].map((level) => (
@@ -51,4 +51,4 @@ const Dashboard = () => {
   );
 };
 
-export default Dashboard;
+export default DashboardLit;

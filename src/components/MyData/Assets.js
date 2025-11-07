@@ -1,11 +1,12 @@
 import React, { useState } from "react";
+import "../../styles/Forms.css";
 
 function Assets() {
   const [form, setForm] = useState({
     type: "Cash",
     name: "",
     value: "",
-    currency: "USD",
+    currency: "INR",
   });
 
   const token = localStorage.getItem("token"); // ✅ JWT token
@@ -23,13 +24,23 @@ function Assets() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`, // ✅ Add token in headers
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          name: form.name,
+          value: parseFloat(form.value),
+          type: form.type,
+          currency: form.currency,
+        }),
       });
+
       const data = await response.json();
-      alert(data.message);
-      setForm({ type: "Cash", name: "", value: "", currency: "USD" });
+      if (response.ok) {
+        alert(data.message || "Asset added successfully!");
+        setForm({ type: "Cash", name: "", value: "", currency: "INR" });
+      } else {
+        alert(data.error || "Failed to add asset");
+      }
     } catch (error) {
       console.error("Error adding asset:", error);
       alert("Error adding asset. Please try again.");
@@ -37,9 +48,11 @@ function Assets() {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Assets</h2>
-      <form onSubmit={handleSubmit} style={{ marginBottom: "20px" }}>
+    <div className="form-container">
+      <h2>Add Asset</h2>
+      <form onSubmit={handleSubmit}>
+        {/* Asset Type */}
+        <label>Asset Type</label>
         <select name="type" value={form.type} onChange={handleChange}>
           <option value="Cash">Cash</option>
           <option value="Stocks">Stocks</option>
@@ -49,35 +62,43 @@ function Assets() {
           <option value="Other">Other</option>
         </select>
 
+        {/* Asset Name */}
+        <label>Asset Name</label>
         <input
           type="text"
           name="name"
           value={form.name}
-          placeholder="Asset Name"
+          placeholder="e.g. TCS, Bitcoin, Land, etc."
           onChange={handleChange}
           required
         />
 
+        {/* Asset Value */}
+        <label>Asset Value</label>
         <input
           type="number"
           name="value"
           value={form.value}
-          placeholder="Asset Value"
+          placeholder="Enter value"
           onChange={handleChange}
           required
         />
 
+        {/* Currency */}
+        <label>Currency</label>
         <select name="currency" value={form.currency} onChange={handleChange}>
+          <option value="INR">INR</option>
           <option value="USD">USD</option>
           <option value="EUR">EUR</option>
           <option value="GBP">GBP</option>
           <option value="JPY">JPY</option>
           <option value="CAD">CAD</option>
           <option value="AUD">AUD</option>
-          <option value="INR">INR</option>
         </select>
 
-        <button type="submit">Add Asset</button>
+        <button type="submit" className="btn">
+          Add Asset
+        </button>
       </form>
     </div>
   );

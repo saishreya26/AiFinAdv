@@ -1,74 +1,149 @@
 import React, { useEffect, useState } from "react";
 import "../App.css";
+import { Link } from "react-router-dom";
 
-// Import your literacy components
-import ContentViewer from "../components/Literacy/ContentViewer";
-import DashboardLit from "../components/Literacy/DashboardLit";
+// Components
 import ProgressBar from "../components/Literacy/ProgressBar";
-import Quiz from "../components/Literacy/Quiz";
 import TopicCard from "../components/Literacy/TopicCard";
+import Quiz from "../components/Literacy/Quiz";
 
-// Import API helpers
-import { getContent, getUserProgress } from "../services/api";
+// API helpers
+import {
+  getContent,
+  getUserProgress,
+  getQuizzesByDifficulty,
+} from "../services/api";
 
 function FinancialLiteracy() {
   const [content, setContent] = useState([]);
-  const [progress, setProgress] = useState(null);
-  const [selectedTopicId, setSelectedTopicId] = useState(null);
-  const userId = "USER123"; // 🔹 Replace with actual logged-in user ID later
+  const [progress, setProgress] = useState([]);
+  const [quizzes, setQuizzes] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [difficulty, setDifficulty] = useState("Beginner");
 
   useEffect(() => {
-    // Fetch literacy content
-    getContent("Beginner")
-      .then((res) => {
-        console.log("Content loaded:", res.data);
-        setContent(res.data);
+    const fetchData = async () => {
+      try {
+        const [contentRes, progressRes, quizRes] = await Promise.all([
+          getContent(difficulty),
+          getUserProgress(),
+          getQuizzesByDifficulty(difficulty),
+        ]);
 
-        // Optionally, auto-select the first topic
-        if (res.data.length > 0) {
-          setSelectedTopicId(res.data[0]._id);
-        }
-      })
-      .catch((err) => console.error("Error loading content:", err));
+        setContent(contentRes.data || []);
+        setProgress(progressRes.data || []);
+        setQuizzes(quizRes.data || []);
+      } catch (err) {
+        console.error("Error loading data:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    // Fetch user progress
-    getUserProgress(userId)
-      .then((res) => {
-        console.log("Progress loaded:", res.data);
-        setProgress(res.data);
-      })
-      .catch((err) => console.error("Error loading progress:", err));
-  }, []);
+    fetchData();
+  }, [difficulty]);
+
+  if (loading) return <p>Loading...</p>;
+
+  // ✅ Normalize progress
+  const normalizeProgressIds = (progressArr = []) =>
+    progressArr
+      .map((p) =>
+        typeof p === "string"
+          ? p
+          : p.topic_id || p.content_id || p.completed || null
+      )
+      .filter(Boolean);
+
+  const normalizedProgress = normalizeProgressIds(progress);
+  const topicIds = content.map((c) => c._id);
+  const matchedCompletedCount = topicIds.filter((id) =>
+    normalizedProgress.includes(id)
+  ).length;
+
+  const totalTopics = topicIds.length;
+  const completionPercent =
+    totalTopics > 0
+      ? Math.round((matchedCompletedCount / totalTopics) * 100)
+      : 0;
 
   return (
     <div className="App">
       <h1>📚 Financial Literacy Resources</h1>
       <p>Boost your financial knowledge with structured learning modules!</p>
 
-      {/* Show progress bar */}
-      {progress && <ProgressBar progress={progress} />}
+      {/* ✅ Progress Bar */}
+      <div style={{ width: "60%", margin: "20px auto" }}>
+        <ProgressBar progress={completionPercent} />
+        <p style={{ textAlign: "center", marginTop: "8px" }}>
+          {matchedCompletedCount} of {totalTopics} completed —{" "}
+          {completionPercent}% Completed
+        </p>
+      </div>
 
-      {/* Show dashboard with topics */}
-      <DashboardLit>
-        {content.map((item) => (
-          <TopicCard
-            key={item._id}
-            topic={item}
-            onSelect={() => setSelectedTopicId(item._id)}
-            isSelected={selectedTopicId === item._id}
-          />
+      {/* ✅ Difficulty Buttons */}
+      <div className="difficulty-buttons">
+        {["Beginner", "Intermediate", "Advanced"].map((level) => (
+          <button
+            key={level}
+            onClick={() => setDifficulty(level)}
+            className={`difficulty-btn ${
+              difficulty === level ? "active" : ""
+            }`}
+          >
+            {level}
+          </button>
         ))}
-      </DashboardLit>
+      </div>
 
-      {/* Show content viewer for selected topic */}
-      {selectedTopicId && (
-        <ContentViewer
-          content={content.find((c) => c._id === selectedTopicId)}
-        />
-      )}
+      {/* ✅ Topic Grid */}
+      <div className="topic-grid" style={{ marginTop: "30px" }}>
+        {content.length > 0 ? (
+          content.map((topic) => (
+            <div key={topic._id} className="topic-card-wrapper">
+              <TopicCard
+                topic={topic}
+                completed={normalizedProgress.includes(topic._id)}
+              />
+              <Link
+                to={`/content/${topic._id}`}
+                className="inline-block mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
+                {normalizedProgress.includes(topic._id)
+                  ? "Review"
+                  : "Start Learning"}
+              </Link>
+            </div>
+          ))
+        ) : (
+          <p className="text-center text-gray-600">
+            No topics available for {difficulty} level yet.
+          </p>
+        )}
+      </div>
 
-      {/* Show quiz for selected topic */}
-      {selectedTopicId && <Quiz topicId={selectedTopicId} />}
+      {/* ✅ Quiz Section */}
+      <div className="quiz-section" style={{ marginTop: "60px" }}>
+        <h2 className="text-2xl font-bold text-center mb-4">
+          🧠 {difficulty} Quizzes
+        </h2>
+
+        {quizzes.length > 0 ? (
+          quizzes.map((quiz) => (
+            <div
+              key={quiz.topic_id}
+              className="quiz-container mb-6 p-4 border rounded-lg shadow-md"
+            >
+              <h3 className="font-semibold text-lg mb-2">{quiz.title}</h3>
+              <Quiz topicId={quiz.topic_id} />
+            </div>
+          ))
+        ) : (
+          <p className="text-center text-gray-600">
+            No quizzes available for {difficulty} level yet.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

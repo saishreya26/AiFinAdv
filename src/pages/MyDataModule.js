@@ -4,6 +4,7 @@ import Assets from '../components/MyData/Assets';
 import Debts from '../components/MyData/Debts';
 import Goals from '../components/MyData/Goals';
 import Transactions from '../components/MyData/Transactions';
+import Investments from '../components/MyData/Investments';
 
 
 function MyDataModule() {
@@ -17,12 +18,14 @@ function MyDataModule() {
         <Tab label="Debts" />
         <Tab label="Goals" />
         <Tab label="Transactions"/>
+        <Tab label="Investments"/>
       </Tabs>
       <div className="tab-content">
         {tab === 0 && <Assets />}
         {tab === 1 && <Debts />}
         {tab === 2 && <Goals />}
         {tab === 3 && <Transactions />}
+        {tab === 4 && <Investments />}
       </div>
     </div>
   );

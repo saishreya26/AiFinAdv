@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import "../../styles/Forms.css";
 
 function Transactions() {
   const [form, setForm] = useState({
@@ -9,7 +10,7 @@ function Transactions() {
     category: "Other",
   });
   const [file, setFile] = useState(null);
-  const [uploadMessage, setUploadMessage] = useState(""); // ✅ state for upload message
+  const [uploadMessage, setUploadMessage] = useState("");
 
   const categoryOptions = {
     Income: ["Salary", "Bonus", "Interest", "Dividends", "Rental", "Side Hustle", "Other"],
@@ -20,8 +21,7 @@ function Transactions() {
 
   const token = localStorage.getItem("token");
 
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -55,9 +55,7 @@ function Transactions() {
       formData.append("file", file);
       const res = await fetch("http://localhost:5000/users/upload", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { Authorization: `Bearer ${token}` },
         body: formData,
       });
 
@@ -69,7 +67,7 @@ function Transactions() {
 
       const data = await res.json();
       setUploadMessage(`✅ ${data.message}`);
-      setFile(null); // clear file
+      setFile(null);
     } catch (err) {
       console.error("Error uploading file:", err);
       setUploadMessage("❌ Upload failed. Please try again.");
@@ -77,15 +75,17 @@ function Transactions() {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Record Transaction</h2>
-      <form onSubmit={handleSubmit} style={{ marginBottom: "20px" }}>
+    <div className="form-container">
+      <h2 className="form-title">Record Transaction</h2>
+
+      <form onSubmit={handleSubmit} className="form-box">
         <input
           type="date"
           name="transaction_date"
           value={form.transaction_date}
           onChange={handleChange}
           required
+          className="form-input"
         />
         <input
           type="text"
@@ -94,6 +94,7 @@ function Transactions() {
           value={form.description}
           onChange={handleChange}
           required
+          className="form-input"
         />
         <input
           type="number"
@@ -102,12 +103,14 @@ function Transactions() {
           value={form.amount}
           onChange={handleChange}
           required
+          className="form-input"
         />
 
         <select
           name="transaction_type"
           value={form.transaction_type}
           onChange={handleChange}
+          className="form-select"
         >
           <option>Income</option>
           <option>Expense</option>
@@ -115,24 +118,35 @@ function Transactions() {
           <option>Transfer</option>
         </select>
 
-        <select name="category" value={form.category} onChange={handleChange}>
+        <select
+          name="category"
+          value={form.category}
+          onChange={handleChange}
+          className="form-select"
+        >
           {categoryOptions[form.transaction_type].map((c, i) => (
             <option key={i}>{c}</option>
           ))}
         </select>
 
-        <button type="submit">Add</button>
+        <button type="submit" className="form-button">Add</button>
       </form>
 
-      <h3>Upload GPay File</h3>
-      <input type="file" onChange={(e) => setFile(e.target.files[0])} />
-      <button onClick={handleFileUpload}>Upload</button>
+      <div className="upload-section">
+        <h3 className="upload-title">Upload GPay File</h3>
+        <input
+          type="file"
+          onChange={(e) => setFile(e.target.files[0])}
+          className="form-input-file"
+        />
+        <button onClick={handleFileUpload} className="form-button">Upload</button>
 
-      {uploadMessage && (
-        <p style={{ color: uploadMessage.startsWith("✅") ? "green" : "red" }}>
-          {uploadMessage}
-        </p>
-      )}
+        {uploadMessage && (
+          <p className={`upload-message ${uploadMessage.startsWith("✅") ? "success" : "error"}`}>
+            {uploadMessage}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

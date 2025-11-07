@@ -1,14 +1,14 @@
 import axios from "axios";
 
-// Create Axios instance
+// ✅ Create Axios instance
 const API = axios.create({
-  baseURL: "http://localhost:5000",
+  baseURL: "http://127.0.0.1:5000", // use 127.0.0.1 (matches Flask output)
 });
 
-// Add a request interceptor to attach the token dynamically
+// ✅ Attach JWT token automatically
 API.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token"); // get latest token
+    const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -17,14 +17,19 @@ API.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Content endpoints
-export const getContent = (difficulty) => API.get(`/api/modules?difficulty=${difficulty}`);
-export const getContentById = (id) => API.get(`/api/modules/${id}`);
-export const getUserProgress = () => API.get(`/api/progress`);
-export const updateProgress = (completedItem) =>
-  API.post("/api/progress/update", { completed: completedItem });
+// ✅ Content endpoints
+export const getContent = (difficulty) => API.get(`/content?difficulty=${difficulty}`);
+export const getContentById = (id) => API.get(`/content/${id}`);
 
-// Quiz endpoints
-export const getQuiz = (topicId) => API.get(`/api/quiz/${topicId}`);
+// ✅ Progress endpoints
+export const getUserProgress = () => API.get(`/progress`);
+export const updateProgress = (completedItem) =>
+  API.post(`/progress/update`, { completed: completedItem });
+
+// ✅ Quiz endpoints
+export const getQuiz = (topicId) => API.get(`/quiz/${topicId}`);
 export const submitQuiz = (topicId, answers) =>
-  API.post(`/api/quiz/${topicId}/submit`, { answers });
+  API.post(`/quiz/${topicId}/submit`, { answers });
+
+export const getQuizzesByDifficulty = (difficulty) =>
+  API.get(`/quiz?difficulty=${difficulty}`);

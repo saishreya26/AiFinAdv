@@ -19,11 +19,8 @@ function Login() {
 
       if (res.status === 200) {
         localStorage.setItem("token", res.data.token);
-
-  // Save user email (from login form)
         localStorage.setItem("userEmail", form.email);
-
-        navigate("/my-data");
+        navigate("/dashboard_summary");
       } else {
         setError(res.data.message || "Invalid credentials");
       }
@@ -57,9 +54,15 @@ function Login() {
         Login
       </button>
 
-      <p className="redirect-text">
-        Don’t have an account? <a href="/register">Register here</a>
-      </p>
+      {/* ✅ Keep both links INSIDE the same container */}
+      <div className="redirect-section">
+        <p className="redirect-text">
+          Don’t have an account? <a href="/register">Register here</a>
+        </p>
+        <p className="redirect-text">
+          <a href="/forgot-password">Forgot Password?</a>
+        </p>
+      </div>
     </div>
   );
 }

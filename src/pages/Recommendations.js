@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import "../styles/Recommendations.css"; // 👈 new CSS file
 
 export default function Recommendations() {
   const [data, setData] = useState(null);
@@ -18,52 +19,79 @@ export default function Recommendations() {
       .catch((err) => setData({ error: err.message }));
   }, [token]);
 
-  if (!data) return <div className="p-4">Loading…</div>;
-  if (data.error) return <div className="p-4 text-red-500">Error: {data.error}</div>;
+  if (!data) return <div className="loading">Loading your financial insights...</div>;
+  if (data.error) return <div className="error">Error: {data.error}</div>;
+
+  const analysis = data.analysis || {};
 
   return (
-    <div className="p-6 max-w-3xl mx-auto bg-white rounded-2xl shadow-lg">
-      <h1 className="text-2xl font-bold mb-6 text-center text-indigo-700">
-        💼 Your Financial Recommendations
-      </h1>
+    <div className="recommendations-container">
+      <h1 className="title">💼 Personalized Financial Insights</h1>
 
-      {/* Rule-Based Suggestions */}
-      <section className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-800 border-b pb-2 mb-3">
-          🧾 Rule-based Suggestions
-        </h2>
-        <ul className="list-disc ml-6 space-y-1 text-gray-700">
-          {data.rules_recommendations.map((r, i) => (
-            <li key={i}>{r.note}</li>
-          ))}
-        </ul>
+      {/* AI Recommendations */}
+      <section className="ai-section">
+        <h2 className="section-title">🤖 AI-Powered Personalized Tips</h2>
+        <div className="ai-card">
+          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            {typeof data.ai_tips === "string"
+              ? data.ai_tips.replace(/##/g, "###")
+              : JSON.stringify(data.ai_tips, null, 2)}
+          </ReactMarkdown>
+        </div>
       </section>
 
-      {/* AI Tips */}
-      <section className="mb-8">
-  <h2 className="text-xl font-semibold text-gray-800 border-b pb-2 mb-3">
-    🤖 AI-Powered Personalized Tips
-  </h2>
-  <div className="prose prose-indigo max-w-none bg-gray-50 p-4 rounded-lg border border-gray-200">
-    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-      {
-        typeof data.ai_tips === "string"
-          ? data.ai_tips.replace(/##/g, "###")
-          : JSON.stringify(data.ai_tips, null, 2)
-      }
-    </ReactMarkdown>
-  </div>
-</section>
-
-
       {/* Spending Analysis */}
-      <section>
-        <h2 className="text-xl font-semibold text-gray-800 border-b pb-2 mb-3">
-          📊 Spending Analysis
-        </h2>
-        <pre className="bg-gray-100 p-3 rounded-lg text-sm text-gray-700 overflow-x-auto">
-          {JSON.stringify(data.analysis, null, 2)}
-        </pre>
+      <section className="spending-section">
+        <h2 className="section-title">📊 Spending Analysis</h2>
+
+        <div className="analysis-grid">
+          <div className="analysis-card gradient-blue">
+            <h3>Avg Monthly Spend</h3>
+            <p>₹{analysis.avg_monthly_spend?.toLocaleString() || 0}</p>
+          </div>
+
+          <div className="analysis-card gradient-purple">
+            <h3>Avg Transaction Amount</h3>
+            <p>₹{analysis.avg_tx_amount?.toLocaleString() || 0}</p>
+          </div>
+
+          <div className="analysis-card gradient-green">
+            <h3>Transaction Frequency</h3>
+            <p>{analysis.tx_frequency_per_month?.toFixed(1) || 0} /month</p>
+          </div>
+
+          <div className="analysis-card gradient-orange">
+            <h3>Last Month Spend</h3>
+            <p>₹{analysis.last_month_spend?.toLocaleString() || 0}</p>
+          </div>
+
+          <div className="analysis-card gradient-pink">
+            <h3>Recency</h3>
+            <p>{analysis.recency_days || 0} days ago</p>
+          </div>
+        </div>
+
+        <div className="category-card">
+          <h3>📂 Category Distribution</h3>
+          {analysis.category_distribution ? (
+            <div className="category-list">
+              {Object.entries(analysis.category_distribution).map(([cat, val], i) => (
+                <div key={i} className="category-item">
+                  <span>{cat}</span>
+                  <div className="progress-bar">
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${(val * 100).toFixed(1)}%` }}
+                    ></div>
+                  </div>
+                  <span className="percent">{(val * 100).toFixed(1)}%</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="no-data">No category data available.</p>
+          )}
+        </div>
       </section>
     </div>
   );

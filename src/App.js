@@ -19,6 +19,8 @@ import Dashboard from './pages/Dashboard';
 import DashboardLit from "./components/Literacy/DashboardLit";
 import ContentViewer from "./components/Literacy/ContentViewer";
 import LearningModule from "./components/Literacy/LearningModule";
+import ForgotPassword from "./pages/ForgotPassword";
+
 
 function App() {
   return (
@@ -39,7 +41,8 @@ function App() {
           <Route path="/recommendations" element={<Recommendations />} />
           <Route path="/dashboard_summary" element={<Dashboard />} />
           <Route path="/financial-literacy/dashboard" element={<DashboardLit />} />
-        <Route path="/content/:id" element={<ContentViewer />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/content/:id" element={<ContentViewer />} />
         <Route path="/module/:moduleId" element={<LearningModule />} />
         </Routes>
         <ChatbotWidget />

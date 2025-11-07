@@ -5,7 +5,6 @@ const API_BASE_URL = 'http://localhost:5000/api';
 export default function FinancialDashboard() {
   const [metalPrices, setMetalPrices] = useState(null);
   const [news, setNews] = useState({ worldwide: [], india: [] });
-  const [stocks, setStocks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCarat, setSelectedCarat] = useState('24 Carat');
   const [selectedCity, setSelectedCity] = useState('Bangalore');
@@ -37,27 +36,16 @@ export default function FinancialDashboard() {
     }
   };
 
-  const fetchStocks = async () => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/stocks`);
-      const data = await response.json();
-      setStocks(data.stocks || []);
-    } catch (error) {
-      console.error('Error fetching stocks:', error);
-    }
-  };
-
   const loadAllData = async () => {
     setLoading(true);
     await fetchMetalPrices();
 
     const [worldwideNews, indiaNews] = await Promise.all([
       fetchNews('worldwide'),
-      fetchNews('india')
+      fetchNews('india'),
     ]);
 
     setNews({ worldwide: worldwideNews, india: indiaNews });
-    await fetchStocks();
     setLoading(false);
   };
 
@@ -67,10 +55,14 @@ export default function FinancialDashboard() {
 
   const getPurity = (carat) => {
     switch (carat) {
-      case '24 Carat': return '99.9% Pure';
-      case '22 Carat': return '91.67% Pure';
-      case '18 Carat': return '75% Pure';
-      default: return '';
+      case '24 Carat':
+        return '99.9% Pure';
+      case '22 Carat':
+        return '91.67% Pure';
+      case '18 Carat':
+        return '75% Pure';
+      default:
+        return '';
     }
   };
 
@@ -110,8 +102,10 @@ export default function FinancialDashboard() {
                 onChange={(e) => setSelectedCity(e.target.value)}
                 style={styles.select}
               >
-                {cities.map(city => (
-                  <option key={city} value={city}>{city}</option>
+                {cities.map((city) => (
+                  <option key={city} value={city}>
+                    {city}
+                  </option>
                 ))}
               </select>
             </div>
@@ -122,8 +116,10 @@ export default function FinancialDashboard() {
                 onChange={(e) => setSelectedCarat(e.target.value)}
                 style={styles.select}
               >
-                {carats.map(carat => (
-                  <option key={carat} value={carat}>{carat}</option>
+                {carats.map((carat) => (
+                  <option key={carat} value={carat}>
+                    {carat}
+                  </option>
                 ))}
               </select>
             </div>
@@ -229,70 +225,13 @@ export default function FinancialDashboard() {
             </div>
           )}
 
-          {(newsRegion === 'India' || newsRegion === 'Both') && (
-            <div style={styles.newsSection}>
-              <h3 style={styles.newsRegionTitle}>🇮🇳 India News</h3>
-              <div style={styles.newsGrid}>
-                {news.india.slice(0, 5).map((article, index) => (
-                  <div key={index} style={styles.newsCard}>
-                    <h4 style={styles.newsTitle}>{article.title}</h4>
-                    <p style={styles.newsDescription}>{article.description}</p>
-                    <div style={styles.newsFooter}>
-                      <span style={styles.newsSource}>{article.source.name}</span>
-                      <span style={styles.newsDate}>
-                        {new Date(article.publishedAt).toLocaleDateString()}
-                      </span>
-                    </div>
-                    {article.url && article.url !== '#' && (
-                      <a
-                        href={article.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={styles.readMore}
-                      >
-                        Read more →
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
 
-        {/* Stocks Section */}
-        <div style={styles.section}>
-          <h2 style={styles.sectionTitle}>📊 Top 5 Performing Stocks Today</h2>
-          <div style={styles.tableContainer}>
-            <table style={styles.table}>
-              <thead>
-                <tr style={styles.tableHeaderRow}>
-                  <th style={styles.tableHeader}>Symbol</th>
-                  <th style={styles.tableHeader}>Company</th>
-                  <th style={styles.tableHeader}>Price</th>
-                  <th style={styles.tableHeader}>Change</th>
-                  <th style={styles.tableHeader}>Volume</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stocks.map((stock, index) => (
-                  <tr key={index} style={styles.tableRow}>
-                    <td style={styles.tableCell}>{stock.symbol}</td>
-                    <td style={styles.tableCell}>{stock.company}</td>
-                    <td style={styles.tableCell}>₹{stock.price}</td>
-                    <td style={styles.tableCellGreen}>{stock.change}%</td>
-                    <td style={styles.tableCell}>{stock.volume}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </div>
 
         {/* Footer */}
         <div style={styles.footer}>
           <p>⚠️ Disclaimer: This is for informational purposes only. Not financial advice.</p>
-          <p>📍 Data Source: GoodReturns, NewsAPI, Yahoo Finance</p>
+          <p>📍 Data Source: GoodReturns, NewsAPI</p>
         </div>
       </div>
     </div>
